@@ -1,7 +1,11 @@
 #!/usr/bin/env node
 
 import { stdin, stdout } from 'node:process';
+import { readFileSync } from 'node:fs';
+
 import { parseNotesToTimeline } from '../src/timeline.js';
+import { formatMarkdown, formatJson } from '../src/format.js';
+import { parseArgs } from '../src/args.js';
 
 function readAllStdin() {
   return new Promise((resolve) => {
@@ -12,15 +16,19 @@ function readAllStdin() {
   });
 }
 
-const args = process.argv.slice(2);
-const dateIdx = args.indexOf('--date');
-const baseDate = dateIdx >= 0 ? args[dateIdx + 1] : null;
+const opts = parseArgs(process.argv.slice(2));
 
-const input = await readAllStdin();
-const rows = parseNotesToTimeline(input, { baseDate });
+const input = opts.file ? readFileSync(opts.file, 'utf8') : await readAllStdin();
 
-stdout.write('| Time (UTC) | Event |\n');
-stdout.write('|---|---|\n');
-for (const r of rows) {
-  stdout.write(`| ${r.time} | ${r.event.replace(/\|/g, '\\|')} |\n`);
+const rows = parseNotesToTimeline(input, {
+  baseDate: opts.date,
+  tzOffsetMinutes: opts.tzOffsetMinutes,
+  keepOrder: opts.keepOrder
+});
+
+if (opts.format === 'json') {
+  stdout.write(formatJson(rows));
+} else {
+  const burn = opts.burnrateFile ? JSON.parse(readFileSync(opts.burnrateFile, 'utf8')) : null;
+  stdout.write(formatMarkdown(rows, { burnrate: burn }));
 }

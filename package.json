@@ -1,0 +1,14 @@
+{
+  "name": "incident-timeline",
+  "version": "0.1.0",
+  "description": "Turn raw incident notes into a clean UTC timeline (Markdown)",
+  "type": "module",
+  "bin": {
+    "incident-timeline": "./bin/incident-timeline.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": ["sre", "incident", "postmortem", "timeline"],
+  "license": "MIT"
+}

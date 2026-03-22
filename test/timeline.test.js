@@ -29,3 +29,14 @@ test('parses relative notes using baseDate midnight when no prior timestamps', (
   const rows = parseNotesToTimeline('+30m kickoff', { baseDate: '2026-03-14' });
   assert.equal(rows[0].time, '2026-03-14T00:30:00Z');
 });
+
+test('assigns untimestamped lines to the previous timestamp when possible', () => {
+  const rows = parseNotesToTimeline([
+    '2026-03-14T12:00:00Z start',
+    'no timestamp but clearly follows'
+  ].join('\n'));
+
+  assert.equal(rows.length, 2);
+  assert.equal(rows[1].time, '2026-03-14T12:00:00Z');
+  assert.equal(rows[1].event, 'no timestamp but clearly follows');
+});

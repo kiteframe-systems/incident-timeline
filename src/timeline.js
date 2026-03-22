@@ -54,11 +54,18 @@ export function parseNotesToTimeline(input, { baseDate } = {}) {
       continue;
     }
 
-    // Fallback: keep line
-    out.push({ time: baseDate ? `${baseDate}T00:00:00Z` : 'unknown', event: line });
+    // Fallback: keep line (assume it belongs to the previous timestamp if any)
+    const fallbackTime = lastAbsoluteTime || (baseDate ? `${baseDate}T00:00:00Z` : 'unknown');
+    out.push({ time: fallbackTime, event: line });
   }
 
-  // stable sort by time when ISO available
-  out.sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0));
+  // stable sort by time when ISO-ish strings are available; preserve input order on ties
+  out.forEach((r, i) => (r._idx = i));
+  out.sort((a, b) => {
+    if (a.time < b.time) return -1;
+    if (a.time > b.time) return 1;
+    return a._idx - b._idx;
+  });
+  out.forEach((r) => delete r._idx);
   return out;
 }
